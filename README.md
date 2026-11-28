@@ -47,11 +47,24 @@ Pass the completed baseline and an array of `{ run, intervention }` options to `
 
 CausalShip ranks candidate bottlenecks by average modeled wait, retains ties, and returns the observations' run and evidence IDs. For each option, it subtracts the option's discharge minutes from the baseline's discharge minutes for the same seed. Positive values mean a shorter discharge. The uncertainty range is the smallest to largest observed paired difference. It describes the fixture's replications and carries no population confidence level.
 
-### Approval workflow handoff
+### Approval and Jira execution
 
-1. When a manager selects an option, persist the structured, versioned proposal with the returned comparison's `evidenceId`. That ID covers both complete run records and the evaluated capacity change.
-2. Call `verifyProposal(source, installationId, { proposalId, proposalVersion })` from the authenticated backend. The Forge adapter derives the installation from the runtime and loads the current proposal, scenario and both referenced runs in one KVS read.
-3. Jira and Rovo share the same verification record. It identifies who ran the check using an account hash and saves the proposal ID, version, digest, policy version, verdict, reasons, evidence IDs, run counts and time in UTC. If two checks run at once, both use the first saved record. If saving fails, the handoff stops. A record appears on the page only while its evidence and policy still match. For older demo runs, click **Verify evidence** to create the first record. Review the evidence for `REVIEW_REQUIRED`, fix the reported problem for `BLOCK`, and send only a `PASS` for human approval.
-4. Bind human approval to the verified ID, version and digest. Before creating a Jira issue, the approval workflow must check permissions and reverify that exact digest against current records, with concurrency and idempotency controls on the execution transition.
+The gateway verdict is not an action. A manager still decides, and Jira writes only follow an approval that is bound to the verified digest.
+
+| Operation | Behavior |
+| --- | --- |
+| `approveProposal` | Re-verifies, then records an approval sealed with a content digest. Only a `PASS` may be approved; a `REVIEW_REQUIRED` proposal can still be rejected. |
+| `rejectProposal` | Same path, records a rejection. Always allowed. |
+| `createTask` | Re-verifies, requires a saved approval for the same digest, then creates one Jira issue. A retry returns the issue already created. |
+| `readAudit` | Returns the append-only trail for the caller. |
+
+1. A decision is stored under `discharge-v1:{owner}:approval:{hash}`, where the hash covers the proposal ID, version and gateway digest. One decision per verified version, and the first decision wins: a repeat click cannot flip a rejection into an approval.
+2. The record carries a `contentDigest` over its own fields, so a record edited in storage is treated as missing rather than trusted.
+3. `createTask` re-runs the gateway before writing. If the evidence or capacity policy changed after approval, the approval no longer matches and the task is refused with `APPROVAL_REQUIRED`.
+4. The issue is created through `POST /rest/api/3/issue` as the signed-in manager, so Jira permissions still apply. The summary and description label the result as simulated and human-approved, and the description lists the proposal digest, evidence ID, verification record and policy version.
+5. A created task is stored under `discharge-v1:{owner}:task:{approvalId}`, so a retried approval returns the existing issue instead of creating a second one.
+6. Every decision, task creation and Jira failure is appended to `discharge-v1:{owner}:audit` with actor, proposal, digest, verdict and timestamp.
+
+The scopes are `storage:app`, `read:jira-work` and `write:jira-work`. Approval stays out of the Rovo agent on purpose: an agent may explain and verify, but a person decides.
 
 The initial policy covers single-stage slot additions in pharmacy, transport or paperwork. It requires five or more paired seeds with a positive saving on every seed for `PASS`. Fewer pairs, a nonpositive mean or a range that includes zero or a loss triggers `REVIEW_REQUIRED`. Invalid provenance, stale or missing evidence, and resource-limit violations trigger `BLOCK`. The minimum sample count is a configurable design choice in the versioned `dischargePolicy` constant.
