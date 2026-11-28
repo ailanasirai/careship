@@ -166,7 +166,8 @@ test("a Jira failure blocks the handoff and is written to the audit trail", asyn
   assert.equal((await flow.createTask(owner, request, { projectKey: "OPS" })).task.key, "ROOT-9");
 });
 
-test("another user cannot approve or execute the first user's proposal", async () => {  const { flow, pass } = await seeded();
+test("another user cannot approve or execute the first user's proposal", async () => {
+  const { flow, pass } = await seeded();
   const other = callerOwner(site, { principal: { accountId: "intruder" } });
   const request = { proposalId: pass.proposalId, proposalVersion: pass.proposalVersion };
   const denied = await flow.decide(other, { ...request, decision: "APPROVED" });
