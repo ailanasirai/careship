@@ -180,5 +180,16 @@ export function approval(ports: ApprovalPorts, installationId: string) {
     return { status: "CREATED" as const, task, replayed: false };
   }
 
-  return { decide, createTask };
+  /** Read the current decision and task for one proposal, for the UI. */
+  async function status(owner: string, request: unknown) {
+    const check = await verified(owner, request);
+    if (!check) return { approval: null, task: null };
+    const { verifiedProposal } = check.decision;
+    const id = approvalId(verifiedProposal.id, verifiedProposal.version, verifiedProposal.digest);
+    const approval = readApproval(await ports.get(`discharge-v1:${owner}:${id}`));
+    const task = approval ? (await ports.get(taskKey(owner, approval.approvalId))) ?? null : null;
+    return { approval, task };
+  }
+
+  return { decide, createTask, status };
 }

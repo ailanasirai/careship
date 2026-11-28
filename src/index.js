@@ -73,6 +73,13 @@ export function readAudit(_payload, context) {
   const id = installation();
   return auditLog(ports, callerOwner(id, context)).list();
 }
+export function readApprovalStatus(payload, context) {
+  const id = installation();
+  return approval(ports, id).status(callerOwner(id, context), {
+    proposalId: payload?.proposalId,
+    proposalVersion: payload?.proposalVersion,
+  });
+}
 
 export const handler = makeResolver({
   startAnalysis: ({ payload, context }) => startAnalysis(payload, context),
@@ -82,4 +89,5 @@ export const handler = makeResolver({
   rejectProposal: ({ payload, context }) => rejectProposal(payload, context),
   createTask: ({ payload, context }) => createTask(payload, context),
   readAudit: ({ payload, context }) => readAudit(payload, context),
+  readApprovalStatus: ({ payload, context }) => readApprovalStatus(payload, context),
 });

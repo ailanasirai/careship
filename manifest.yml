@@ -93,6 +93,8 @@ modules:
       handler: index.createTask
     - key: read-audit
       handler: index.readAudit
+    - key: read-approval-status
+      handler: index.readApprovalStatus
 resources:
   - key: planning-ui
     path: static/dist

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { invoke, rovo } from "@forge/bridge";
+import { ApprovalPanel, AuditTrail } from "./approval.jsx";
 import "./planner.css";
 
 const names = { pharmacy: "Pharmacy", transport: "Transport", paperwork: "Paperwork" };
@@ -16,6 +17,7 @@ function Planner() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [refresh, setRefresh] = useState(0);
+  const [auditKey, setAuditKey] = useState(0);
   const status = result?.status;
   useEffect(() => {
     let active = true;
@@ -123,8 +125,13 @@ function Planner() {
               <p>Policy <code>{decision.policyVersion}</code></p>
               <p>Record ID <code>{decision.recordId}</code></p>
             </details></div>}
+          <ApprovalPanel option={option} onChanged={async () => {
+            setAuditKey(value => value + 1);
+            setResult(await invoke("readAnalysis"));
+          }} />
         </article>;
       })}</div>
+      <AuditTrail refreshKey={auditKey} />
     </>}
   </>;
 }

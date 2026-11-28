@@ -166,12 +166,24 @@ test("a Jira failure blocks the handoff and is written to the audit trail", asyn
   assert.equal((await flow.createTask(owner, request, { projectKey: "OPS" })).task.key, "ROOT-9");
 });
 
-test("another user cannot approve or execute the first user's proposal", async () => {
-  const { flow, pass } = await seeded();
+test("another user cannot approve or execute the first user's proposal", async () => {  const { flow, pass } = await seeded();
   const other = callerOwner(site, { principal: { accountId: "intruder" } });
   const request = { proposalId: pass.proposalId, proposalVersion: pass.proposalVersion };
   const denied = await flow.decide(other, { ...request, decision: "APPROVED" });
   assert.equal(denied.status, "BLOCK");
   assert.deepEqual(denied.reasons, ["MISSING_RECORDS"]);
   assert.deepEqual((await flow.createTask(other, request, { projectKey: "OPS" })).reasons, ["MISSING_RECORDS"]);
+});
+
+test("the UI can read the decision and the task for one proposal", async () => {
+  const { flow, pass } = await seeded();
+  const request = { proposalId: pass.proposalId, proposalVersion: pass.proposalVersion };
+  assert.deepEqual(await flow.status(owner, request), { approval: null, task: null });
+  await flow.decide(owner, { ...request, decision: "APPROVED" });
+  const approved = await flow.status(owner, request);
+  assert.equal(approved.approval.decision, "APPROVED");
+  assert.equal(approved.task, null);
+  await flow.createTask(owner, request, { projectKey: "OPS" });
+  const done = await flow.status(owner, request);
+  assert.equal(done.task.key, "ROOT-1");
 });
