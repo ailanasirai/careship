@@ -25,6 +25,21 @@ The Jira project page and Rovo agent share three backend operations. Each signed
 
 The [Forge manifest](./manifest.yml) defines the Custom UI project page, agent, actions and async consumer. The consumer writes both options and their evidence together. The agent requests only app-storage access. The human approval and Jira execution workflow consumes the resulting verdict separately.
 
+### Judge and demo setup
+
+Use the installation link shared in the Devpost submission. The link installs the production environment of this app into Jira for a site admin.
+
+1. Open the installation link while signed in to an Atlassian site where you are an admin.
+2. Select **Jira** as the product and confirm the requested scopes: `storage:app`, `read:jira-work` and `write:jira-work`.
+3. Open any Jira software space. For the recorded demo, the space is **Hospital Ops** with key `OPS`.
+4. In the space navigation, open **RootFlow**. In Jira's new navigation this is a horizontal tab; check the **… / More** tab menu if it is not immediately visible.
+5. Click **Analyze scenario**. The supported scenario is the synthetic eight-hour discharge shift with a 20% admissions increase.
+6. When results appear, click **Verify evidence** on the pharmacy option. It returns `PASS` with five paired runs.
+7. Add an audit note, click **Approve**, then click **Create Jira task**. A task is created only after this human approval.
+8. Confirm the issue in the space, then scroll to **Audit trail** to see the approval and Jira write.
+
+All results are model-based what-if estimates from synthetic data. They are not measured outcomes and are not proven causes. The transport option is expected to return `REVIEW_REQUIRED` because at least one paired run showed no improvement.
+
 ### Development installation
 
 1. The manifest contains RootFlow's registered Forge app ID. Sign in as a contributor to deploy to this app.
