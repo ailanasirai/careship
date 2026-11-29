@@ -35,7 +35,7 @@ test("Atlassian manifest validation passes and every function resolves to its ba
   }
   assert.deepEqual(modules["rovo:agent"][0].actions, modules.action.map(action => action.key));
   assert.deepEqual(modules.action.map(action => action.actionVerb), ["TRIGGER", "GET", "TRIGGER"]);
-  assert.deepEqual(permissions.scopes, ["storage:app"]);
+  assert.deepEqual(permissions.scopes, ["storage:app", "read:jira-work", "write:jira-work"]);
 });
 
 test("Jira and Rovo caller contexts resolve to the same private scope", () => {
