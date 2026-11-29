@@ -29,7 +29,7 @@ The [Forge manifest](./manifest.yml) defines the Custom UI project page, agent, 
 
 Use the installation link shared in the Devpost submission. The link installs the production environment of this app into Jira for a site admin.
 
-1. Open the installation link while signed in to an Atlassian site where you are an admin.
+1. Open the installation link while signed in to an Atlassian site where you are an admin. The site dropdown lists only sites where your account can install apps. If it says **No options**, the account is not a Jira site admin; sign in with an admin account instead. If RootFlow is already installed, the page shows **Manage** or **Upgrade** rather than **Install**.
 2. Select **Jira** as the product and confirm the requested scopes: `storage:app`, `read:jira-work` and `write:jira-work`.
 3. Open any Jira software space. For the recorded demo, the space is **Hospital Ops** with key `OPS`.
 4. In the space navigation, open **RootFlow**. In Jira's new navigation this is a horizontal tab; check the **… / More** tab menu if it is not immediately visible.
