@@ -23,3 +23,15 @@ code { overflow-wrap: anywhere; }
 .seeds caption { text-align: left; font-weight: 600; }
 article [role=status] { margin-top: 12px; }
 [role=alert] { color: #8e351f; }
+h4 { margin: 18px 0 8px; font-size: 1rem; }
+.hint { color: #55707d; font-size: .9rem; margin: 6px 0; }
+.approval { border-top: 1px solid #dbe2e7; margin-top: 16px; padding-top: 4px; }
+.approval label { display: block; font-size: .9rem; color: #37605d; margin-bottom: 10px; }
+.approval input { display: block; width: 100%; margin-top: 5px; padding: 8px 10px; font: inherit; border: 1px solid #cfdbe0; border-radius: 5px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+.badge { display: inline-block; border-radius: 999px; padding: 3px 12px; font-size: .85rem; font-weight: 600; margin: 6px 0; }
+.badge.good { background: #e3f2e8; color: #1c6b3a; }
+.badge.bad { background: #fbe8e4; color: #8e351f; }
+.audit { margin-top: 32px; }
+.audit table { font-size: .9rem; }
+.audit td { font-variant-numeric: tabular-nums; }

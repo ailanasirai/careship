@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "tsc -p tsconfig.json && node scripts/build-ui.mjs",
-    "test": "npm run build && node --test test/causalship.test.mjs test/forge.test.mjs test/engine.test.mjs",
+    "test": "npm run build && node --test test/causalship.test.mjs test/forge.test.mjs test/approval.test.mjs test/engine.test.mjs",
     "demo": "npm run build && node examples/discharge.mjs"
   },
   "dependencies": {
