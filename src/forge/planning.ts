@@ -46,7 +46,14 @@ export function planning(ports: PlanningPorts, installationId: string) {
       const receipt = await ports.get(key(owner, "receipt"));
       if (receipt == null) return { status: "NOT_STARTED" } as const;
       const { jobId, queuedAt } = receiptSchema.parse(receipt);
-      const failed = Date.now() - queuedAt > queueLifetimeMs || await ports.failed(jobId);
+      let failed = Date.now() - queuedAt > queueLifetimeMs;
+      if (!failed) {
+        try {
+          failed = await ports.failed(jobId);
+        } catch {
+          failed = true;
+        }
+      }
       return { status: failed ? "FAILED" as const : "QUEUED" as const };
     }
     const snapshot = parseSnapshot(owner, stored);
