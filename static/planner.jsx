@@ -8,6 +8,7 @@ const verdicts = { PASS: "Eligible for human review", REVIEW_REQUIRED: "Evidence
 const reasons = {
   INCONSISTENT_BENEFIT: "At least one paired run showed no improvement.",
   NO_MEAN_BENEFIT: "The average discharge time did not improve.",
+  SMALL_MEAN_BENEFIT: "The average discharge time saving is below the minimum threshold.",
   TOO_FEW_PAIRS: "Fewer than five paired runs are available.",
   VERIFICATION_RECORD_UNAVAILABLE: "The gateway could not confirm a saved verification record. Retry verification.",
 };

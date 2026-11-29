@@ -81,6 +81,19 @@ test("abstains for a single seed or no measured improvement", async () => {
   assert.deepEqual(decision.reasons, ["TOO_FEW_PAIRS", "NO_MEAN_BENEFIT"]);
 });
 
+test("requires review when every seed improves slightly but mean saving is below threshold", async () => {
+  const records = snapshot(0, (baseline, option) => {
+    for (let i = 0; i < baseline.replications.length; i++) {
+      option.replications[i].dischargeMinutes = baseline.replications[i].dischargeMinutes - 1;
+    }
+  });
+  const decision = await verify(records);
+  assert.equal(decision.status, "REVIEW_REQUIRED");
+  assert.deepEqual(decision.reasons, ["SMALL_MEAN_BENEFIT"]);
+  assert.equal(decision.comparison.meanMinutesSaved, 1);
+  assert.equal(decision.comparison.uncertainty.minMinutesSaved, 1);
+});
+
 for (const [label, mutate, reason] of [
   ["stale proposal", r => { r.proposal.version++; }, "STALE_PROPOSAL"],
   ["stale scenario", r => { r.scenario.scenarioVersion++; }, "STALE_SCENARIO"],
