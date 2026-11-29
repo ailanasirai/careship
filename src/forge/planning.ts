@@ -2,7 +2,7 @@ import { z } from "zod";
 import { analyzeDischarge } from "../causalship/analysis.js";
 import { proposalSchema, runSchema, sameContext, scenarioSchema } from "../causalship/contracts.js";
 import { fingerprint } from "../causalship/fingerprint.js";
-import { dischargeFixture } from "../demo/discharge-fixture.js";
+import { runEngine } from "../engine/simulate.js";
 import { block, evaluateSnapshot, verifyProposal } from "../verification/gateway.js";
 import { verificationRecord, readVerificationRecord } from "../verification/record.js";
 
@@ -21,7 +21,7 @@ const snapshotSchema = z.object({
   options: z.array(z.object({ proposal: proposalSchema, run: runSchema })).length(2),
 });
 const queueLifetimeMs = 24 * 60 * 60 * 1000;
-const dataSource = "Synthetic discharge fixture v1, eight-hour shift, admissions up 20%";
+const dataSource = "Synthetic discrete-event simulation v0.1, eight-hour shift, admissions up 20%";
 const key = (owner: string, item: string) => `discharge-v1:${owner}:${item}`;
 
 export function callerOwner(installationId: string, context: {
@@ -97,7 +97,7 @@ export function planning(ports: PlanningPorts, installationId: string) {
   }
   async function consume(body: unknown) {
     const { owner } = eventSchema.parse(body);
-    const { shared, scenario, baseline, options } = dischargeFixture(installationId, `shift-${owner}`);
+    const { shared, scenario, baseline, options } = runEngine(installationId, `shift-${owner}`);
     const report = analyzeDischarge(baseline, options);
     if (!report.ok) throw Error("Invalid synthetic baseline.");
     const records = options.map(({ run, intervention }, i) => {
