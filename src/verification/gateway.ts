@@ -9,7 +9,11 @@ export interface VerificationSource {
   } | null>;
 }
 
-export const dischargePolicy = Object.freeze({ version: "discharge-capacity-v1", minPairs: 5 });
+export const dischargePolicy = Object.freeze({
+  version: "discharge-capacity-v2",
+  minPairs: 5,
+  minMeanMinutesSaved: 2,
+});
 
 type Analysis = ReturnType<typeof analyzeDischarge>;
 type Comparison = Extract<Analysis, { ok: true }>["comparisons"][number];
@@ -17,7 +21,7 @@ type BlockReason = Extract<Analysis | Comparison, { ok: false }>["reason"]
   | "INVALID_REQUEST" | "SOURCE_UNAVAILABLE" | "MISSING_RECORDS" | "INVALID_RECORDS"
   | "SCOPE_MISMATCH" | "STALE_PROPOSAL" | "STALE_SCENARIO" | "RUN_BINDING_MISMATCH"
   | "STALE_EVIDENCE" | "CAPACITY_LIMIT" | "VERIFICATION_RECORD_UNAVAILABLE";
-type ReviewReason = "TOO_FEW_PAIRS" | "NO_MEAN_BENEFIT" | "INCONSISTENT_BENEFIT";
+type ReviewReason = "TOO_FEW_PAIRS" | "NO_MEAN_BENEFIT" | "SMALL_MEAN_BENEFIT" | "INCONSISTENT_BENEFIT";
 
 export function block(reason: BlockReason) {
   return {
@@ -83,7 +87,12 @@ export function evaluateSnapshot(
   const reasons: ReviewReason[] = [];
   if (comparison.uncertainty.seedCount < dischargePolicy.minPairs) reasons.push("TOO_FEW_PAIRS");
   if (comparison.meanMinutesSaved <= 0) reasons.push("NO_MEAN_BENEFIT");
-  else if (comparison.uncertainty.minMinutesSaved <= 0) reasons.push("INCONSISTENT_BENEFIT");
+  else {
+    if (comparison.meanMinutesSaved < dischargePolicy.minMeanMinutesSaved) {
+      reasons.push("SMALL_MEAN_BENEFIT");
+    }
+    if (comparison.uncertainty.minMinutesSaved <= 0) reasons.push("INCONSISTENT_BENEFIT");
+  }
   return {
     status: reasons.length ? "REVIEW_REQUIRED" as const : "PASS" as const,
     reasons, policyVersion: dischargePolicy.version, humanApprovalRequired: true,
