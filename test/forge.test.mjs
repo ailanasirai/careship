@@ -122,6 +122,8 @@ test("queue rejection and failed jobs can be retried", async () => {
   await service.start(owner, 20);
   ports.failed = async () => true;
   assert.equal((await service.read(owner)).status, "FAILED");
+  ports.failed = async () => { throw Error("queue stats unavailable"); };
+  assert.equal((await service.read(owner)).status, "FAILED");
   await service.start(owner, 20);
   assert.equal(events.length, 2);
 });

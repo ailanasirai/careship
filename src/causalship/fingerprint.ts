@@ -6,5 +6,5 @@ export function fingerprint(value: unknown): string {
     item && typeof item === "object" && !Array.isArray(item)
       ? Object.fromEntries(Object.keys(item).sort().map(key => [key, item[key]]))
       : item);
-  return createHash("sha256").update(json).digest("hex");
+  return createHash("sha256").update(json ?? "null").digest("hex");
 }
