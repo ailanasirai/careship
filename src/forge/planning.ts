@@ -2,7 +2,7 @@ import { z } from "zod";
 import { analyzeDischarge } from "../causalship/analysis.js";
 import { proposalSchema, runSchema, sameContext, scenarioSchema } from "../causalship/contracts.js";
 import { fingerprint } from "../causalship/fingerprint.js";
-import { runEngine } from "../engine/simulate.js";
+import { engineModelVersion, runEngine } from "../engine/simulate.js";
 import { block, evaluateSnapshot, verifyProposal } from "../verification/gateway.js";
 import { verificationRecord, readVerificationRecord } from "../verification/record.js";
 
@@ -57,6 +57,9 @@ export function planning(ports: PlanningPorts, installationId: string) {
       return { status: failed ? "FAILED" as const : "QUEUED" as const };
     }
     const snapshot = parseSnapshot(owner, stored);
+    // A model upgrade invalidates old evidence. Treat it as not started so the
+    // next request runs the current engine instead of reusing stale results.
+    if (snapshot.scenario.modelVersion !== engineModelVersion) return { status: "NOT_STARTED" } as const;
     if (!sameContext(snapshot.baseline, snapshot.scenario) || snapshot.baseline.id !== snapshot.scenario.baselineRunId) {
       throw Error("Stored baseline does not match the current scenario.");
     }
@@ -117,6 +120,7 @@ export function planning(ports: PlanningPorts, installationId: string) {
       const raw = await ports.get(key(owner, "snapshot"));
       if (raw == null) return null;
       const { scenario, baseline, options } = parseSnapshot(owner, raw);
+      if (scenario.modelVersion !== engineModelVersion) return null;
       const selected = options.find(({ proposal }) => proposal.id === proposalId);
       return selected ? { scenario, baseline, proposal: selected.proposal, option: selected.run } : null;
     } }, installationId, request);

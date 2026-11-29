@@ -5,6 +5,7 @@ type StageName = "pharmacy" | "transport" | "paperwork";
 type Capacity = Record<StageName, number>;
 type StageStats = Record<StageName, { waitMinutes: number; utilization: number }>;
 
+export const engineModelVersion = "des-engine-v0.1";
 const STAGES: StageName[] = ["pharmacy", "transport", "paperwork"];
 
 // ASSUMED settings (synthetic data, not from a real hospital).
@@ -98,7 +99,7 @@ export function runEngine(installationId = "demo-site", scenarioId = "discharge-
     installationId,
     scenarioId,
     scenarioVersion: 1,
-    modelVersion: "des-engine-v0.1",
+    modelVersion: engineModelVersion,
     inputHash: createHash("sha256").update(JSON.stringify(inputs)).digest("hex"),
   };
   const baselineCapacity: Capacity = { pharmacy: 2, transport: 2, paperwork: 1 };
