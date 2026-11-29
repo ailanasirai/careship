@@ -5,6 +5,7 @@ import { ApprovalPanel, AuditTrail } from "./approval.jsx";
 import "./planner.css";
 
 const names = { pharmacy: "Pharmacy", transport: "Transport", paperwork: "Paperwork" };
+const minutes = value => Number(value).toFixed(1);
 const verdicts = { PASS: "Eligible for human review", REVIEW_REQUIRED: "Evidence review required", BLOCK: "Blocked" };
 const reasons = {
   INCONSISTENT_BENEFIT: "At least one paired run showed no improvement.",
@@ -98,15 +99,15 @@ function Planner() {
         const range = option.uncertainty;
         return <article key={option.proposalId}>
           <h3>Extra {option.intervention.stage} slot</h3>
-          <p><strong>{option.meanMinutesSaved} min</strong> average discharge time saved</p>
-          <p>Observed range {range.minMinutesSaved} to {range.maxMinutesSaved} min across {range.seedCount} paired runs.</p>
+          <p><strong>{minutes(option.meanMinutesSaved)} min</strong> average discharge time saved</p>
+          <p>Observed range {minutes(range.minMinutesSaved)} to {minutes(range.maxMinutesSaved)} min across {range.seedCount} paired runs.</p>
           <details><summary>Assumptions and evidence</summary>
             <ul>{option.assumptions.option.map(text => <li key={text}>{text}</li>)}</ul>
             <p>{option.outcomes.improved} improved · {option.outcomes.unchanged} unchanged · {option.outcomes.worsened} worsened</p>
             <table className="seeds"><caption>Discharge minutes per paired run</caption>
               <thead><tr><th>Seed</th><th>Baseline</th><th>Option</th><th>Saved</th></tr></thead>
               <tbody>{option.pairs.map(row => <tr key={row.seed}><th scope="row">{row.seed}</th>
-                <td>{row.baselineMinutes}</td><td>{row.optionMinutes}</td><td>{row.minutesSaved}</td></tr>)}</tbody>
+                <td>{minutes(row.baselineMinutes)}</td><td>{minutes(row.optionMinutes)}</td><td>{minutes(row.minutesSaved)}</td></tr>)}</tbody>
             </table>
             <table className="seeds"><caption>Mean stage waits in minutes</caption>
               <thead><tr><th>Stage</th><th>Baseline</th><th>Option</th><th>Saved</th></tr></thead>
