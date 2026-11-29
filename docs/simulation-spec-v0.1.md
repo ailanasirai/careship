@@ -2,7 +2,7 @@
 
 
 
-Owner: Aila Nasir | Status: v0.1 draft | Date: Nov 29, 2026
+Author: Aila Nasir | Status: v0.1 draft | Date: Nov 29, 2026
 
 Code: src/engine/simulate.ts (entry point: runEngine) | Tests: test/engine.test.mjs
 
@@ -109,6 +109,8 @@ Pharmacy is the modeled bottleneck (mean wait about 22 minutes, utilization abou
 \- Ten seeds give an observed range, not a confidence interval.
 
 \- Wait ranges are wide in some seeds because of random queue build-up.
+
+\- Patients who arrive late in the shift are followed until they finish, even if that is after minute 480.
 
 
 
