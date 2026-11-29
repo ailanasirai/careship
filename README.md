@@ -34,11 +34,11 @@ Use the installation link shared in the Devpost submission. The link installs th
 3. Open any Jira software space. For the recorded demo, the space is **Hospital Ops** with key `OPS`.
 4. In the space navigation, open **RootFlow**. In Jira's new navigation this is a horizontal tab; check the **… / More** tab menu if it is not immediately visible.
 5. Click **Analyze scenario**. The supported scenario is the synthetic eight-hour discharge shift with a 20% admissions increase.
-6. When results appear, click **Verify evidence** on the pharmacy option. It returns `PASS` with five paired runs.
+6. When results appear, click **Verify evidence** on the pharmacy option. It returns `PASS` with ten paired runs.
 7. Add an audit note, click **Approve**, then click **Create Jira task**. A task is created only after this human approval.
 8. Confirm the issue in the space, then scroll to **Audit trail** to see the approval and Jira write.
 
-All results are model-based what-if estimates from synthetic data. They are not measured outcomes and are not proven causes. The transport option is expected to return `REVIEW_REQUIRED` because at least one paired run showed no improvement.
+All results are model-based what-if estimates from synthetic data. They are not measured outcomes and are not proven causes. The transport option is expected to return `REVIEW_REQUIRED` because its mean saving is below the two-minute threshold.
 
 ### Development installation
 
@@ -82,4 +82,4 @@ The gateway verdict is not an action. A manager still decides, and Jira writes o
 
 The scopes are `storage:app`, `read:jira-work` and `write:jira-work`. Approval stays out of the Rovo agent on purpose: an agent may explain and verify, but a person decides.
 
-The initial policy covers single-stage slot additions in pharmacy, transport or paperwork. It requires five or more paired seeds with a positive saving on every seed for `PASS`. Fewer pairs, a nonpositive mean or a range that includes zero or a loss triggers `REVIEW_REQUIRED`. Invalid provenance, stale or missing evidence, and resource-limit violations trigger `BLOCK`. The minimum sample count is a configurable design choice in the versioned `dischargePolicy` constant.
+The initial policy covers single-stage slot additions in pharmacy, transport or paperwork. It requires five or more paired seeds with a positive saving on every seed for `PASS`. Fewer pairs, a nonpositive mean, a mean saving below two minutes, or a range that includes zero or a loss triggers `REVIEW_REQUIRED`. Invalid provenance, stale or missing evidence, and resource-limit violations trigger `BLOCK`. The minimum sample count is a configurable design choice in the versioned `dischargePolicy` constant.
