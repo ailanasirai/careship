@@ -11,7 +11,7 @@ npm test
 npm run demo
 ```
 
-The demo asks whether one extra slot would help more in pharmacy or transport during an eight-hour shift. Both options use the same five sample workloads. For each run, we compare discharge times, wait times and how busy each stage was.
+The demo asks whether one extra slot would help more in pharmacy or transport during an eight-hour shift. Both options use the same ten paired seeds. For each run, we compare discharge times, wait times and how busy each stage was.
 
 ## Forge app and RootFlow Planner
 
@@ -19,7 +19,7 @@ The Jira project page and Rovo agent share three backend operations. Each signed
 
 | Operation | Behavior |
 | --- | --- |
-| Start discharge analysis | Enqueues the synthetic fixture for analysis. Repeated requests reuse the current job or completed result. |
+| Start discharge analysis | Enqueues the synthetic simulation for analysis. Repeated requests reuse the current job or completed result. |
 | Read discharge comparison | Returns job status, stage waits, option estimates, paired ranges and proposal IDs. |
 | Verify discharge proposal | Rechecks the exact proposal and saves a verification record for a supported or mixed result. |
 
@@ -54,13 +54,13 @@ All results are model-based what-if estimates from synthetic data. They are not 
 
 4. Open **RootFlow** in a Jira project and choose **Analyze scenario**, or open **RootFlow Planner** in Rovo on a Rovo-enabled site. Ask “Analyze the demo shift with a 20% increase in admissions.” After the job completes, ask “Compare the options and verify the pharmacy proposal.” The same user's project page will show the same evidence.
 
-The backend uses a fixed set of synthetic runs until CareTwin supplies its simulation engine. The worker's handoff is in [planning.ts](./src/forge/planning.ts). See Atlassian's [Rovo app guide](https://developer.atlassian.com/platform/forge/build-a-hello-world-rovo-agent/) and [Forge registration reference](https://developer.atlassian.com/platform/forge/cli-reference/register/) for site setup.
+The backend uses the synthetic discrete-event simulation in [simulate.ts](./src/engine/simulate.ts). The worker calls `runEngine()` in [planning.ts](./src/forge/planning.ts); a future engine can replace that function without changing the contracts. See Atlassian's [Rovo app guide](https://developer.atlassian.com/platform/forge/build-a-hello-world-rovo-agent/) and [Forge registration reference](https://developer.atlassian.com/platform/forge/cli-reference/register/) for site setup.
 
 ### CareTwin handoff
 
 Pass the completed baseline and an array of `{ run, intervention }` options to `analyzeDischarge` in [analysis.ts](./src/causalship/analysis.ts). The [record schemas](./src/causalship/contracts.ts) and [example records](./src/demo/discharge-fixture.ts) specify the input format. CareTwin must compute `inputHash` from a canonical representation of all shared simulation inputs, including horizon, demand, schedules and service assumptions. Capacity is recorded separately so the gateway can verify the exact intervention. A seed must identify the same exogenous workload across runs.
 
-CausalShip ranks candidate bottlenecks by average modeled wait, retains ties, and returns the observations' run and evidence IDs. For each option, it subtracts the option's discharge minutes from the baseline's discharge minutes for the same seed. Positive values mean a shorter discharge. The uncertainty range is the smallest to largest observed paired difference. It describes the fixture's replications and carries no population confidence level.
+CausalShip ranks candidate bottlenecks by average modeled wait, retains ties, and returns the observations' run and evidence IDs. For each option, it subtracts the option's discharge minutes from the baseline's discharge minutes for the same seed. Positive values mean a shorter discharge. The uncertainty range is the smallest to largest observed paired difference. It describes the simulation's replications and carries no population confidence level.
 
 ### Approval and Jira execution
 

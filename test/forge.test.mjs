@@ -80,7 +80,9 @@ test("starts, queues, publishes a comparison, and verifies each persisted versio
   const report = await service.read(owner);
   assert.equal(report.status, "COMPLETED");
   assert.deepEqual(report.bottlenecks.candidates, ["pharmacy"]);
-  assert.match(report.dataSource, /fixture/i);
+  assert.match(report.dataSource, /simulation/i);
+  assert.equal(report.options[0].pairs.length, 10);
+  assert.equal(report.options[0].uncertainty.seedCount, 10);
   for (const [i, { proposalId, proposalVersion, evidenceId }] of report.options.entries()) {
     const verdict = await service.verify(owner, { proposalId, proposalVersion });
     assert.equal(verdict.status, ["PASS", "REVIEW_REQUIRED"][i]);
@@ -134,22 +136,24 @@ test("two concurrent checks produce one durable record that Jira and Rovo can re
   const { options } = await service.read(owner);
   assert.equal(options[1].verification, null);
   const { proposalId, proposalVersion, pairs, outcomes } = options[1];
-  assert.deepEqual(pairs.find(pair => pair.seed === 103), {
-    seed: 103, baselineMinutes: 76, optionMinutes: 77, minutesSaved: -1,
-  });
-  assert.deepEqual(outcomes, { improved: 4, unchanged: 0, worsened: 1 });
+  const pair = pairs.find(pair => pair.seed === 103);
+  assert.equal(pair.seed, 103);
+  assert.equal(pair.baselineMinutes, 27.57);
+  assert.equal(pair.optionMinutes, 25.77);
+  assert.ok(Math.abs(pair.minutesSaved - 1.8) < 1e-9);
+  assert.deepEqual(outcomes, { improved: 10, unchanged: 0, worsened: 0 });
   const transportWait = options[1].stageWaitChanges.find(row => row.stage === "transport");
-  assert.deepEqual(transportWait, {
-    stage: "transport", baselineMeanMinutes: 7.6, optionMeanMinutes: 4.8, meanMinutesSaved: 2.8,
-  });
-  assert.equal(options[1].stageWaitChanges.find(row => row.stage === "pharmacy").meanMinutesSaved, -0.4);
+  assert.equal(transportWait.baselineMeanMinutes, 2.116);
+  assert.equal(transportWait.optionMeanMinutes, 0.261);
+  assert.ok(Math.abs(transportWait.meanMinutesSaved - 1.855) < 1e-9);
+  assert.equal(options[1].stageWaitChanges.find(row => row.stage === "pharmacy").meanMinutesSaved, 0);
   const request = { proposalId, proposalVersion };
   const [a, b] = await Promise.all([service.verify(owner, request), service.verify(owner, request)]);
   assert.deepEqual(a.record, b.record);
   assert.equal(a.record.status, "REVIEW_REQUIRED");
   assert.equal(a.record.proposalId, proposalId);
   assert.equal(a.record.proposalVersion, proposalVersion);
-  assert.deepEqual(a.record.reasons, ["INCONSISTENT_BENEFIT"]);
+  assert.deepEqual(a.record.reasons, ["SMALL_MEAN_BENEFIT"]);
   assert.equal(entries.size, 2); // snapshot and first recorded verification
   const saved = (await service.read(owner)).options[1].verification;
   assert.deepEqual(saved, a.record);
