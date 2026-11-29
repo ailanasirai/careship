@@ -114,6 +114,22 @@ test("completed evidence survives a fast consumer and duplicate delivery", async
   await assert.rejects(service.consume({ owner: "invalid" }));
 });
 
+test("a snapshot from an older model is invalidated instead of reused", async () => {
+  const { service, entries, events } = setup();
+  await service.consume({ owner });
+  const old = [...entries.values()].find(value => value.scenario);
+  old.scenario.modelVersion = "demo-fixture-v1";
+  const { proposalId, proposalVersion } = old.options[0].proposal;
+  assert.equal((await service.read(owner)).status, "NOT_STARTED");
+  assert.deepEqual((await service.verify(owner, { proposalId, proposalVersion })).reasons, ["INVALID_REQUEST"]);
+  assert.equal((await service.start(owner, 20)).status, "QUEUED");
+  assert.equal(events.length, 1);
+  await service.consume(events[0]);
+  const fresh = await service.read(owner);
+  assert.equal(fresh.status, "COMPLETED");
+  assert.equal([...entries.values()].find(value => value.scenario).scenario.modelVersion, "des-engine-v0.1");
+});
+
 test("queue rejection and failed jobs can be retried", async () => {
   const { service, ports, events } = setup();
   const enqueue = ports.enqueue;
