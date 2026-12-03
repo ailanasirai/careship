@@ -15,7 +15,11 @@ export interface PlanningPorts {
   enqueue(work: Work): Promise<string>;
   failed(jobId: string): Promise<boolean>;
 }
-const receiptSchema = z.object({ jobId: z.string(), queuedAt: z.number() });
+const receiptSchema = z.object({
+  jobId: z.string(),
+  queuedAt: z.number(),
+  modelVersion: z.string().optional(),
+});
 const snapshotSchema = z.object({
   scenario: scenarioSchema, baseline: runSchema,
   options: z.array(z.object({ proposal: proposalSchema, run: runSchema })).length(2),
@@ -40,26 +44,29 @@ export function planning(ports: PlanningPorts, installationId: string) {
     }
     return snapshot;
   }
+  async function readReceipt(owner: string) {
+    const receipt = await ports.get(key(owner, "receipt"));
+    if (receipt == null) return { status: "NOT_STARTED" } as const;
+    const { jobId, queuedAt, modelVersion } = receiptSchema.parse(receipt);
+    // Ignore receipts left behind by earlier model versions.
+    if (modelVersion !== engineModelVersion) return { status: "NOT_STARTED" } as const;
+    let failed = Date.now() - queuedAt > queueLifetimeMs;
+    if (!failed) {
+      try {
+        failed = await ports.failed(jobId);
+      } catch {
+        failed = true;
+      }
+    }
+    return { status: failed ? "FAILED" as const : "QUEUED" as const };
+  }
   async function read(owner: string) {
     const stored = await ports.get(key(owner, "snapshot"));
-    if (stored == null) {
-      const receipt = await ports.get(key(owner, "receipt"));
-      if (receipt == null) return { status: "NOT_STARTED" } as const;
-      const { jobId, queuedAt } = receiptSchema.parse(receipt);
-      let failed = Date.now() - queuedAt > queueLifetimeMs;
-      if (!failed) {
-        try {
-          failed = await ports.failed(jobId);
-        } catch {
-          failed = true;
-        }
-      }
-      return { status: failed ? "FAILED" as const : "QUEUED" as const };
-    }
+    if (stored == null) return readReceipt(owner);
     const snapshot = parseSnapshot(owner, stored);
-    // A model upgrade invalidates old evidence. Treat it as not started so the
-    // next request runs the current engine instead of reusing stale results.
-    if (snapshot.scenario.modelVersion !== engineModelVersion) return { status: "NOT_STARTED" } as const;
+    // A model upgrade invalidates old evidence. Check for an active receipt for
+    // the current model so polling and retries work until consume() overwrites it.
+    if (snapshot.scenario.modelVersion !== engineModelVersion) return readReceipt(owner);
     if (!sameContext(snapshot.baseline, snapshot.scenario) || snapshot.baseline.id !== snapshot.scenario.baselineRunId) {
       throw Error("Stored baseline does not match the current scenario.");
     }
@@ -95,7 +102,9 @@ export function planning(ports: PlanningPorts, installationId: string) {
     if (current.status === "COMPLETED" || current.status === "QUEUED") return current;
     const jobId = await ports.enqueue({ owner });
     // A fast job can finish before this line. Keep its result under a separate key.
-    await ports.set(key(owner, "receipt"), { jobId, queuedAt: Date.now() });
+    await ports.set(key(owner, "receipt"), {
+      jobId, queuedAt: Date.now(), modelVersion: engineModelVersion,
+    });
     return { status: "QUEUED" } as const;
   }
   async function consume(body: unknown) {
