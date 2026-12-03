@@ -32,7 +32,7 @@ export function callerOwner(installationId: string, context: {
   accountId?: string; principal?: { accountId?: string };
 }) {
   const account = context?.accountId ?? context?.principal?.accountId;
-  if (!installationId || typeof account !== "string" || !account.trim()) throw Error("Sign in to use RootFlow.");
+  if (!installationId || typeof account !== "string" || !account.trim()) throw Error("Sign in to use CareShip.");
   return fingerprint([installationId, account]);
 }
 

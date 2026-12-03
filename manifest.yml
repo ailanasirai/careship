@@ -1,13 +1,13 @@
 modules:
   jira:projectPage:
     - key: rootflow-project
-      title: RootFlow
+      title: CareShip
       resource: planning-ui
       resolver:
         function: planning-api
   rovo:agent:
     - key: rootflow-planner
-      name: RootFlow Planner
+      name: CareShip Planner
       description: Compare modeled discharge interventions and inspect the evidence
         for a proposal.
       prompt: |
