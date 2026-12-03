@@ -48,7 +48,7 @@ export function taskSummary(draft: IssueDraft) {
   const slots = `${draft.intervention.additionalSlots} extra ${stageLabel[draft.intervention.stage]} slot`
     + (draft.intervention.additionalSlots === 1 ? "" : "s");
   const saving = draft.meanMinutesSaved.toFixed(1);
-  const summary = `RootFlow: ${slots} — ${saving} min mean discharge saving (simulated)`;
+  const summary = `CareShip: ${slots} — ${saving} min mean discharge saving (simulated)`;
   return summary.length <= 255 ? summary : `${summary.slice(0, 252)}...`;
 }
 
@@ -63,7 +63,7 @@ export function issueFields(draft: IssueDraft) {
     project: { key: draft.projectKey },
     issuetype: { name: "Task" },
     summary: taskSummary(draft),
-    labels: ["rootflow", "simulated", "human-approved", "healthcare-ops"],
+    labels: ["careship", "simulated", "human-approved", "healthcare-ops"],
     description: {
       type: "doc",
       version: 1,

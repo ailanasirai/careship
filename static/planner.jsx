@@ -62,9 +62,9 @@ function Planner() {
   }
   return <>
     <header>
-      <div><p className="eyebrow">RootFlow · Synthetic scenario</p><h1>Discharge planning</h1></div>
+      <div><p className="eyebrow">CareShip · Synthetic scenario</p><h1>Discharge planning</h1></div>
       <button disabled={busy} onClick={() => act(() => rovo.open({
-        type: "forge", agentName: "RootFlow Planner", agentKey: "rootflow-planner",
+        type: "forge", agentName: "CareShip Planner", agentKey: "rootflow-planner",
       }))}>Open Rovo planner</button>
     </header>
     <section className="scenario">

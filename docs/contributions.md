@@ -2,11 +2,11 @@
 
 
 
-\*\*RootFlow | Atlassian Codegeist 2026 | Apps for Specialized Industries (healthcare)\*\*
+\*\*CareShip | Atlassian Codegeist 2026 | Apps for Specialized Industries (healthcare)\*\*
 
 
 
-RootFlow is a Forge app inside Jira that helps hospital operations managers test what-if decisions on synthetic data, verify the evidence, and create Jira tasks only after explicit human approval. This log records who built what, so every contribution is visible in one place (Team Playbook, rule 7).
+CareShip is a Forge app inside Jira that helps hospital operations managers test what-if decisions on synthetic data, verify the evidence, and create Jira tasks only after explicit human approval. This log records who built what, so every contribution is visible in one place (Team Playbook, rule 7).
 
 
 

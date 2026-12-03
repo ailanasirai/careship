@@ -95,7 +95,7 @@ test("a task is created only after approval and a retry returns the same issue",
   assert.equal(fields.issuetype.name, "Task");
   assert.match(fields.summary, /pharmacy slot/);
   assert.match(fields.summary, /simulated/);
-  assert.deepEqual(fields.labels, ["rootflow", "simulated", "human-approved", "healthcare-ops"]);
+  assert.deepEqual(fields.labels, ["careship", "simulated", "human-approved", "healthcare-ops"]);
   const text = JSON.stringify(fields.description);
   assert.match(text, /not measured outcomes and not proven causes/);
   assert.match(text, new RegExp(pass.evidenceId));

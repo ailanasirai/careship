@@ -8,7 +8,7 @@ const blockText = {
   APPROVAL_REJECTED: "This proposal was rejected, so no task will be created.",
   APPROVAL_STALE: "The proposal or its evidence changed. Verify again before deciding.",
   APPROVAL_NOT_ELIGIBLE: "The current evidence no longer supports this proposal.",
-  PROJECT_NOT_FOUND: "Open RootFlow from a Jira project so a project key is available.",
+  PROJECT_NOT_FOUND: "Open CareShip from a Jira project so a project key is available.",
   TASK_CREATE_FAILED: "Jira refused the request. Check the app has write:jira-work and access to this project.",
   SCENARIO_NOT_READY: "The scenario is not ready. Run the analysis again.",
   MISSING_RECORDS: "No saved scenario was found for your account.",

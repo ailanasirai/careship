@@ -1,4 +1,4 @@
-# rootflow
+# CareShip
 Simulation-driven, evidence-based hospital operations planning inside Jira, built on Atlassian Forge. Codegeist 2026.
 
 ## CausalShip and the Decision Verification Gateway
@@ -13,7 +13,7 @@ npm run demo
 
 The demo asks whether one extra slot would help more in pharmacy or transport during an eight-hour shift. Both options use the same ten paired seeds. For each run, we compare discharge times, wait times and how busy each stage was.
 
-## Forge app and RootFlow Planner
+## Forge app and CareShip Planner
 
 The Jira project page and Rovo agent share three backend operations. Each signed-in user has a private copy of the demo within an installation, accessible from either entry point. The supported request is an eight-hour discharge shift with a 20% admissions increase.
 
@@ -29,10 +29,10 @@ The [Forge manifest](./manifest.yml) defines the Custom UI project page, agent, 
 
 Use the installation link shared in the Devpost submission. The link installs the production environment of this app into Jira for a site admin.
 
-1. Open the installation link while signed in to an Atlassian site where you are an admin. The site dropdown lists only sites where your account can install apps. If it says **No options**, the account is not a Jira site admin; sign in with an admin account instead. If RootFlow is already installed, the page shows **Manage** or **Upgrade** rather than **Install**.
+1. Open the installation link while signed in to an Atlassian site where you are an admin. The site dropdown lists only sites where your account can install apps. If it says **No options**, the account is not a Jira site admin; sign in with an admin account instead. If CareShip is already installed, the page shows **Manage** or **Upgrade** rather than **Install**.
 2. Select **Jira** as the product and confirm the requested scopes: `storage:app`, `read:jira-work` and `write:jira-work`.
 3. Open any Jira software space. For the recorded demo, the space is **Hospital Ops** with key `OPS`.
-4. In the space navigation, open **RootFlow**. In Jira's new navigation this is a horizontal tab; check the **… / More** tab menu if it is not immediately visible.
+4. In the space navigation, open **CareShip**. In Jira's new navigation this is a horizontal tab; check the **… / More** tab menu if it is not immediately visible.
 5. Click **Analyze scenario**. The supported scenario is the synthetic eight-hour discharge shift with a 20% admissions increase.
 6. When results appear, click **Verify evidence** on the pharmacy option. It returns `PASS` with ten paired runs.
 7. Add an audit note, click **Approve**, then click **Create Jira task**. A task is created only after this human approval.
@@ -42,7 +42,7 @@ All results are model-based what-if estimates from synthetic data. They are not 
 
 ### Development installation
 
-1. The manifest contains RootFlow's registered Forge app ID. Sign in as a contributor to deploy to this app.
+1. The manifest contains CareShip's registered Forge app ID. Sign in as a contributor to deploy to this app.
 2. From this directory, run `npm ci` and `npm test`. This builds both the TypeScript backend and the Custom UI assets and validates the manifest. Rebuild with `npm run build` after source changes.
 3. With the intended development site and Forge account selected, deploy and install:
 
@@ -52,7 +52,7 @@ All results are model-based what-if estimates from synthetic data. They are not 
    forge install --environment development --product jira --site YOUR-SITE.atlassian.net
    ```
 
-4. Open **RootFlow** in a Jira project and choose **Analyze scenario**, or open **RootFlow Planner** in Rovo on a Rovo-enabled site. Ask “Analyze the demo shift with a 20% increase in admissions.” After the job completes, ask “Compare the options and verify the pharmacy proposal.” The same user's project page will show the same evidence.
+4. Open **CareShip** in a Jira project and choose **Analyze scenario**, or open **CareShip Planner** in Rovo on a Rovo-enabled site. Ask “Analyze the demo shift with a 20% increase in admissions.” After the job completes, ask “Compare the options and verify the pharmacy proposal.” The same user's project page will show the same evidence.
 
 The backend uses the synthetic discrete-event simulation in [simulate.ts](./src/engine/simulate.ts). The worker calls `runEngine()` in [planning.ts](./src/forge/planning.ts); a future engine can replace that function without changing the contracts. See Atlassian's [Rovo app guide](https://developer.atlassian.com/platform/forge/build-a-hello-world-rovo-agent/) and [Forge registration reference](https://developer.atlassian.com/platform/forge/cli-reference/register/) for site setup.
 
