@@ -29,7 +29,8 @@ RootFlow is a Forge app inside Jira that helps hospital operations managers test
 | Lenin Goud Athikam | Michigan, USA, UTC-5 | Architecture, cause analysis, Verification Gateway, Rovo agent |
 
 | Jacinta Kazenzi | Nairobi, Kenya, UTC+3 | Custom UI, security and audit review, test plan |
-
+I shared the version one and two docs 
+I also shared the test plan and security audit
 
 
 Four members, three time zones, one shared plan.
