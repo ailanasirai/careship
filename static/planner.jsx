@@ -20,7 +20,14 @@ function Planner() {
   const [busy, setBusy] = useState(false);
   const [refresh, setRefresh] = useState(0);
   const [auditKey, setAuditKey] = useState(0);
+  const [rovoNote, setRovoNote] = useState("");
+  const [rovoReady, setRovoReady] = useState(false);
   const status = result?.status;
+  useEffect(() => {
+    let active = true;
+    rovo.isEnabled().then(value => { if (active) setRovoReady(value); }).catch(() => {});
+    return () => { active = false; };
+  }, []);
   useEffect(() => {
     let active = true;
     let timer;
@@ -46,6 +53,17 @@ function Planner() {
     catch { setError("The request could not be completed. Please try again."); }
     finally { setBusy(false); }
   }
+  function openPlanner() {
+    return act(async () => {
+      setRovoNote("");
+      try {
+        await rovo.open({ type: "forge", agentName: "CareShip Planner", agentKey: "rootflow-planner" });
+        setRovoNote("Jira accepted the request, but no Rovo panel opened on this page. Open Rovo from Jira's top navigation and choose CareShip Planner.");
+      } catch {
+        setError("Rovo could not be opened from this page. Open Rovo from Jira's top navigation and choose CareShip Planner.");
+      }
+    });
+  }
   function verify({ proposalId, proposalVersion }) {
     return act(async () => {
       const decision = await invoke("verifyAnalysis", { proposalId, proposalVersion });
@@ -63,10 +81,9 @@ function Planner() {
   return <>
     <header>
       <div><p className="eyebrow">CareShip · Synthetic scenario</p><h1>Discharge planning</h1></div>
-      <button disabled={busy} onClick={() => act(() => rovo.open({
-        type: "forge", agentName: "CareShip Planner", agentKey: "rootflow-planner",
-      }))}>Open Rovo planner</button>
+      {rovoReady && <button disabled={busy} onClick={openPlanner}>Open Rovo planner</button>}
     </header>
+    {rovoNote && <p role="status">{rovoNote}</p>}
     <section className="scenario">
       <h2>Admissions increase by 20%</h2>
       <p>Compare one extra pharmacy slot with one extra transport slot during an eight-hour shift.</p>
