@@ -58,7 +58,7 @@ function Planner() {
       setRovoNote("");
       try {
         await rovo.open({ type: "forge", agentName: "CareShip Planner", agentKey: "rootflow-planner" });
-        setRovoNote("Jira accepted the request, but no Rovo panel opened on this page. Open Rovo from Jira's top navigation and choose CareShip Planner.");
+        setRovoNote("If the Rovo panel did not open, open Rovo from Jira's top navigation and choose CareShip Planner.");
       } catch {
         setError("Rovo could not be opened from this page. Open Rovo from Jira's top navigation and choose CareShip Planner.");
       }
