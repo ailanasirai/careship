@@ -1,8 +1,8 @@
-\# Contributions Log
+# Contributions Log
 
 
 
-\*\*CareShip | Atlassian Codegeist 2026 | Apps for Specialized Industries (healthcare)\*\*
+*\*CareShip | Atlassian Codegeist 2026 | Apps for Specialized Industries (healthcare)\*\*
 
 
 
@@ -10,11 +10,11 @@ CareShip is a Forge app inside Jira that helps hospital operations managers test
 
 
 
-\*\*How this log is maintained:\*\* each member owns their own section. To add or correct a line, open a small pull request that edits only your section. Last reviewed: November 29, 2026.
+*\*How this log is maintained:\*\* each member owns their own section. To add or correct a line, open a small pull request that edits only your section. Last reviewed: November 29, 2026.
 
 
 
-\## Team at a glance
+## Team at a glance
 
 
 
@@ -37,71 +37,73 @@ Four members, three time zones, one shared plan.
 
 
 
-\## Aila Nasir | Team lead, simulation and quality
+## Aila Nasir | Team lead, simulation and quality
 
 
 
-\- Team Playbook v1.0: scope, roles, milestones, rules and risks.
+- Team Playbook v1.0: scope, roles, milestones, rules and risks.
 
-\- Simulation engine v0.1 (`src/engine/simulate.ts`, PR #3): seeded discrete-event model of pharmacy, transport and paperwork queues. Each seed builds one patient workload and reuses it for the baseline and every option, so comparisons are fair. Output follows the shared data contract.
+- Simulation engine v0.1 (`src/engine/simulate.ts`, PR #3): seeded discrete-event model of pharmacy, transport and paperwork queues. Each seed builds one patient workload and reuses it for the baseline and every option, so comparisons are fair. Output follows the shared data contract.
 
-\- Engine tests (`test/engine.test.mjs`): determinism, schema validity, seed pairing, synthetic labelling and bottleneck check. Included in `npm test`.
+- Engine tests (`test/engine.test.mjs`): determinism, schema validity, seed pairing, synthetic labelling and bottleneck check. Included in `npm test`.
 
-\- Simulation and synthetic data spec v0.1 (`docs/simulation-spec-v0.1.md`).
+- Simulation and synthetic data spec v0.1 (`docs/simulation-spec-v0.1.md`).
 
-\- Integration check: ran the engine output through the analysis code and the Verification Gateway. Found that a very small saving could still pass the policy and reported it to Lenin.
+- Integration check: ran the engine output through the analysis code and the Verification Gateway. Found that a very small saving could still pass the policy and reported it to Lenin.
 
-\- Team coordination, repository setup and this log.
-
-
-
-\## Umar Akhtar | Platform, approval and Jira
+- Team coordination, repository setup and this log.
 
 
 
-\- Forge app shell, Jira dev site and production deploy.
-
-\- Approval, Jira task creation and audit trail flow (PR #2): only a verified PASS can be approved, task creation is idempotent, and every decision is recorded.
-
-\- Install link and setup for the team.
+## Umar Akhtar | Platform, approval and Jira
 
 
 
-\## Lenin Goud Athikam | Architecture, analysis and verification
+- Forge app shell, Jira dev site and production deploy.
+
+- Approval, Jira task creation and audit trail flow (PR #2): only a verified PASS can be approved, task creation is idempotent, and every decision is recorded.
+
+- Install link and setup for the team.
 
 
 
-\- Architecture v1.0 and technology stack.
-
-\- Data contracts and cause analysis (`contracts.ts`, `analysis.ts`): shared record formats, bottleneck ranking, paired comparisons with observed ranges.
-
-\- Verification Gateway: evidence integrity checks, proposal versioning, and PASS, REVIEW\_REQUIRED and BLOCK verdicts.
-
-\- Rovo agent actions on the same backend as the project page.
-
-\- Minimum-saving rule for the policy (agreed Nov 29).
+## Lenin Goud Athikam | Architecture, analysis and verification
 
 
 
-\## Jacinta Kazenzi | Interface and security review
+- Architecture v1.0 and technology stack.
+
+- Data contracts and cause analysis (`contracts.ts`, `analysis.ts`): shared record formats, bottleneck ranking, paired comparisons with observed ranges.
+
+- Verification Gateway: evidence integrity checks, proposal versioning, and PASS, REVIEW_REQUIRED and BLOCK verdicts.
+
+- Rovo agent actions on the same backend as the project page.
+
+- Minimum-saving rule for the policy (agreed Nov 29).
 
 
 
-\- Assigned: Custom UI (`static/planner.jsx`, `static/approval.jsx`, `static/planner.css`), wireframes, security and audit checklist, test plan.
-
-\- Delivered items: to be added by Jacinta through a small pull request.
+## Jacinta Kazenzi | Interface and security review
 
 
 
-\## Principles we build by
+- Assigned: Custom UI (`static/planner.jsx`, `static/approval.jsx`, `static/planner.css`), wireframes, security and audit checklist, test plan.
+
+- Delivered items: low-fi wireframes v0.1 and v0.2 (`docs/`), security and audit checklist with test plan outline v0.1 (`docs/`), and the interface review of the Custom UI screens.
+
+- Merged in PR #13 (`tests` branch).
 
 
 
-\- Human approval before any Jira task is created.
+## Principles we build by
 
-\- Synthetic data only. No real patient data.
 
-\- Operational planning only. No clinical advice.
 
-\- Results are model-based what-if estimates, not proven causes, with assumptions and uncertainty shown.
+- Human approval before any Jira task is created.
+
+- Synthetic data only. No real patient data.
+
+- Operational planning only. No clinical advice.
+
+- Results are model-based what-if estimates, not proven causes, with assumptions and uncertainty shown.
 
